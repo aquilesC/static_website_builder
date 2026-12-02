@@ -21,7 +21,7 @@
 
 ## Medium priority
 
-- [ ] **Generate a `_redirects` file** (Netlify or Cloudflare Pages format):
+- [ ] **Generate a `_redirects` file** (Cloudflare Workers static assets format):
   - `/lit_note/@x/` → `/literature/@x/` (161 pairs);
   - root ↔ `/essays/` duplicates → the URL Aquiles picks;
   - uppercase, space and accented folder paths → lowercase underscore URLs. `path_to_url` only lowercases the file stem (`util.py:21`).
@@ -46,4 +46,4 @@
 
 ## Build hygiene
 
-- [ ] Netlify builds the generator from GitHub HEAD. Pin it to a tag in `../notes.aquiles.me/requirements.txt`. Make the Python versions agree: Netlify uses 3.13, `pyproject` requires ≥3.14. *S, L.*
+- [ ] The Cloudflare Workers build installs the generator from GitHub HEAD. Pin it to a tag in `../notes.aquiles.me/requirements.txt`. Make `requires-python` in `pyproject.toml` (now `>=3.9`, but networkx and numpy need ≥3.11) match the Python version the build uses. *S, L.*

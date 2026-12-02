@@ -45,7 +45,7 @@ I also make use of ``admonition`` to include images of different widths. The ``s
 	    ![Aquiles Carattino](/Aquiles_Carattino.jpg) 
 
 ## Git-based creation and modification dates
-Since my working flow is based on git, I use it to compute the creation and modification dates of each file. It is not super accurate, since it measures the moment a file was added to git and not really created on the computer. Normally the offset is lower than a day. This approach seems to give more consistent results than using the operating system's dates, and is compatible with Netlify. 
+Since my working flow is based on git, I use it to compute the creation and modification dates of each file. It is not super accurate, since it measures the moment a file was added to git and not really created on the computer. Normally the offset is lower than a day. This approach seems to give more consistent results than using the operating system's dates, and works on any host that builds from the git repository. 
 
 You can read more on my [about page](https://notes.aquiles.me/§about).
 
