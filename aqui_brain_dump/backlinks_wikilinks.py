@@ -13,6 +13,8 @@ import logging
 from markdown.extensions import Extension
 from markdown.inlinepatterns import InlineProcessor
 import xml.etree.ElementTree as etree
+
+from aqui_brain_dump.extension_citations import lit_note_url
 import re
 from pathlib import Path
 
@@ -83,20 +85,25 @@ class WikiLinksInlineProcessor(InlineProcessor):
             if not hasattr(self.md, 'links'):
                 self.md.links = set()
 
-            self.md.links.add(url)
-
             cite_key = text.strip('@').lower()
             biblio = self.config['bibliography_data'][0] if isinstance(self.config['bibliography_data'], (list, tuple)) else self.config.get('bibliography_data', {})
-            if cite_key in biblio:
+            if text.startswith('@') and cite_key in biblio:
+                # [[@key]] is a citation: link to the literature note and register
+                # the cite (like CitationExtension does) so its page and backlinks
+                # are generated.
+                if not hasattr(self.md, 'cites'):
+                    self.md.cites = set()
+                self.md.cites.add(cite_key)
                 a = etree.Element('a')
                 a.text = text
-                a.set('href', url.lower())
+                a.set('href', lit_note_url(cite_key))
                 a.set('class', 'litnote tooltip')
                 span = etree.Element('span')
                 span.text = biblio[cite_key]['title']
                 span.set('class', 'tooltiptext')
                 a.append(span)
             else:
+                self.md.links.add(url)
                 a = etree.Element('a')
                 a.text = text
                 a.set('href', url.lower())

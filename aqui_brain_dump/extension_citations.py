@@ -5,9 +5,19 @@ from markdown.inlinepatterns import InlineProcessor
 
 RE_CITES = r"(@+([a-zA-Z0-9])+)"
 
+
+def lit_note_url(cite_key):
+    """URL of the auto-generated literature note page (see Note.create_from_lit)."""
+    return f'/lit_note/@{cite_key.lower()}/'
+
+
 class CitationInlineProcessor(InlineProcessor):
     RE_CITES = RE_CITES
-    
+    # Never turn text inside an existing link into another link. Without this,
+    # a wikilink citation such as [[@key]] produces <a>@key</a>, whose text this
+    # pattern matches again, nesting links until Markdown loops forever.
+    ANCESTOR_EXCLUDES = ('a',)
+
     def __init__(self, pattern, md, biblio):
         self.biblio = biblio
         super(CitationInlineProcessor, self).__init__(pattern, md)
@@ -21,7 +31,7 @@ class CitationInlineProcessor(InlineProcessor):
             if cite in self.biblio:
                 a = etree.Element('a')
                 a.text = m[0].strip()
-                a.set('href', f'/literature/{m[0]}')
+                a.set('href', lit_note_url(cite))
                 b = etree.Element('span')
                 b.text = self.biblio[cite]['title']
                 b.set('class', 'tooltiptext')

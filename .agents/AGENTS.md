@@ -21,3 +21,8 @@
 2. **Environment**: Always use `uv` for python commands in this project.
 3. **Verification**: When editing engine logic, verify changes by compiling the garden in `../aquiles.me` using `uv run` and testing/inspecting the resulting HTML/XML output.
 4. **Session Startup Directive**: At the start of any new coding session or before making changes, ask the user if they want to pull the latest changes from git (`git pull`).
+
+## Owner Decisions (2026-12-02; full log in `../DECISIONS.md`)
+- **The builder must never rewrite note source files.** Anything that cleans up output (stripping template blocks, `noindex`, redirects, sitemap filtering) happens at render time, never by editing `../notes.aquiles.me/content`.
+- **D4: AI crawlers allowed.** Generated robots.txt and llms.txt must not disallow AI search or training bots.
+- **D1/D6** (no links out to Venturi Labs or Solbion; LinkedIn is the only social profile) apply to the templates in `../notes.aquiles.me`.
