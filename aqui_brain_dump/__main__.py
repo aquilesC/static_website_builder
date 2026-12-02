@@ -14,7 +14,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from aqui_brain_dump import bibliography, content_path, datetimeformat, output_path, static_path, static_url
 from aqui_brain_dump.note import Note
-from aqui_brain_dump.util import is_private_path
+from aqui_brain_dump.util import is_private_path, sitemap_notes
 
 
 logger = logging.getLogger(__name__)
@@ -211,9 +211,11 @@ def main(base_url='https://notes.aquiles.me', parse_git=True):
             pr = 0.1
         network_priorities[url] = round(pr, 3)
     xml_base_url = 'https://notes.aquiles.me' if base_url in ('.', '', 'relative') or (isinstance(base_url, str) and base_url.startswith('.')) else base_url
+    sitemap_entries = sitemap_notes(Note.notes)
+    logger.info(f'Sitemap: {len(sitemap_entries)} notes (literature and short/empty notes excluded)')
     with open(output_path / 'sitemap.xml', 'w', encoding='utf-8') as f:
         f.write(sitemap.render(
-            {'notes': Note.notes,
+            {'notes': sitemap_entries,
              'min_edits': min_number_edits,
              'max_edits': max_number_edits,
              'network_priorities': network_priorities,

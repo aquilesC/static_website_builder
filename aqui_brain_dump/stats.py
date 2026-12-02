@@ -10,7 +10,7 @@ from collections import Counter
 
 from aqui_brain_dump import content_path
 from aqui_brain_dump.note import Note
-from aqui_brain_dump.util import is_private_path
+from aqui_brain_dump.util import is_literature_note, is_private_path, unique_notes
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +72,10 @@ def generate_statistics(output_file='stats/garden_stats.json', parse_git=True):
     
     # Build backlinks to get complete network data
     Note.build_backlinks()
+
+    # Each note once, without the Obsidian-generated literature notes (@citekey)
+    garden_notes = [n for n in unique_notes(Note.notes) if not is_literature_note(n)]
+    note_urls = {n.url for n in garden_notes}
     
     # Collect statistics
     stats = {
@@ -93,7 +97,7 @@ def generate_statistics(output_file='stats/garden_stats.json', parse_git=True):
         'notes_by_date': {},
     }
     
-    for url, note in Note.notes.items():
+    for note in garden_notes:
         # Skip auto-generated notes without content
         if note.content is None or note.content == '':
             stats['total_notes'] += 1
@@ -187,7 +191,7 @@ def generate_statistics(output_file='stats/garden_stats.json', parse_git=True):
     
     added_nodes = set()
     
-    for url, note in Note.notes.items():
+    for note in garden_notes:
         # Determine group
         group = 'note'
         is_tag = False
@@ -214,10 +218,10 @@ def generate_statistics(output_file='stats/garden_stats.json', parse_git=True):
         })
         added_nodes.add(note.url)
         
-    for url, note in Note.notes.items():
+    for note in garden_notes:
         for link in getattr(note, 'links', []):
             linked_note = Note.notes.get(link)
-            if linked_note:
+            if linked_note and linked_note.url in note_urls:
                 graph['links'].append({
                     'source': note.url,
                     'target': linked_note.url

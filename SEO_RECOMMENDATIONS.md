@@ -6,7 +6,7 @@
 
 ## High priority
 
-- [ ] **Deduplicate the sitemap.**
+- [x] **Deduplicate the sitemap.** *Done: `util.sitemap_notes` lists each note once, drops literature notes (`@…`, `/lit_note/`) and notes with under 500 characters of text (5,433 → 1,045 entries).*
   - **Problem:** `Note.notes` stores each note under both its URL and its lowercased file path (`note.py:247-248`), and `sitemap.xml` loops over `notes.items()`. The result is 5,307 entries for 2,734 URLs, which is probably the source of the 11 GSC warnings.
   - **Fix:** iterate over unique notes (`{n.url: n for n in notes.values()}`) and skip keys that are file paths (`__main__.py:214`). *S, M–H.*
 - [ ] **Thin and auto-generated pages:** add a `note.indexable` flag that is false for:
